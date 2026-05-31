@@ -1,0 +1,123 @@
+{
+  "info": {
+    "name": "Lab4 OAuth Keycloak",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "keycloak_url", "value": "http://localhost:8080" },
+    { "key": "realm", "value": "danil" },
+    { "key": "redirect_uri", "value": "http://localhost:8080/*" }
+  ],
+  "item": [
+    {
+      "name": "1. Authorization Code Flow",
+      "item": [
+        {
+          "name": "Step 1 - Open in browser (get code)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/auth?client_id=oauth-code-client&response_type=code&scope=openid profile email&redirect_uri={{redirect_uri}}&state=lab4",
+              "host": ["{{keycloak_url}}"],
+              "path": ["realms", "{{realm}}", "protocol", "openid-connect", "auth"],
+              "query": [
+                { "key": "client_id", "value": "oauth-code-client" },
+                { "key": "response_type", "value": "code" },
+                { "key": "scope", "value": "openid profile email" },
+                { "key": "redirect_uri", "value": "{{redirect_uri}}" },
+                { "key": "state", "value": "lab4" }
+              ]
+            },
+            "description": "Відкрити URL у браузері, увійти як user1, скопіювати code."
+          }
+        },
+        {
+          "name": "Step 2 - Exchange code for token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "grant_type", "value": "authorization_code" },
+                { "key": "client_id", "value": "oauth-code-client" },
+                { "key": "client_secret", "value": "PASTE_CLIENT_SECRET" },
+                { "key": "code", "value": "PASTE_CODE_FROM_BROWSER" },
+                { "key": "redirect_uri", "value": "http://localhost:8080/*" }
+              ]
+            },
+            "url": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Implicit Flow",
+      "item": [
+        {
+          "name": "Get token via browser (implicit)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/auth?client_id=oauth-implicit-client&response_type=token&scope=openid profile&redirect_uri={{redirect_uri}}&state=lab4",
+              "host": ["{{keycloak_url}}"],
+              "path": ["realms", "{{realm}}", "protocol", "openid-connect", "auth"],
+              "query": [
+                { "key": "client_id", "value": "oauth-implicit-client" },
+                { "key": "response_type", "value": "token" },
+                { "key": "scope", "value": "openid profile" },
+                { "key": "redirect_uri", "value": "{{redirect_uri}}" },
+                { "key": "state", "value": "lab4" }
+              ]
+            },
+            "description": "Відкрити URL у браузері. Токен у fragment access_token."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Password Credentials Flow",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "grant_type", "value": "password" },
+            { "key": "client_id", "value": "oauth-password-client" },
+            { "key": "client_secret", "value": "PASTE_CLIENT_SECRET" },
+            { "key": "username", "value": "user1" },
+            { "key": "password", "value": "password123" },
+            { "key": "scope", "value": "openid profile" }
+          ]
+        },
+        "url": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token"
+      }
+    },
+    {
+      "name": "4. Client Credentials Flow",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "grant_type", "value": "client_credentials" },
+            { "key": "client_id", "value": "oauth-service-client" },
+            { "key": "client_secret", "value": "PASTE_CLIENT_SECRET" }
+          ]
+        },
+        "url": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token"
+      }
+    },
+    {
+      "name": "5. UserInfo",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer PASTE_ACCESS_TOKEN" }],
+        "url": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/userinfo"
+      }
+    }
+  ]
+}

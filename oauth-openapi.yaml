@@ -1,0 +1,242 @@
+openapi: 3.0.3
+info:
+  title: Keycloak OAuth 2.0
+  version: 1.0.0
+  description: |
+    OAuth 2.0 / OpenID Connect endpoints для realm danil.
+
+    | Потік | OpenAPI flow | Client ID |
+    |-------|--------------|-----------|
+    | Authorization Code | authorizationCode | oauth-code-client |
+    | Implicit | implicit | oauth-implicit-client |
+    | Password | password | oauth-password-client |
+    | Client Credentials | clientCredentials | oauth-service-client |
+
+servers:
+  - url: http://localhost:8080/realms/danil
+    description: danil
+
+tags:
+  - name: OAuth2 / OIDC
+    description: Ендпоінти видачі та перевірки токенів Keycloak
+
+paths:
+  /protocol/openid-connect/auth:
+    get:
+      tags:
+        - "OAuth2 / OIDC"
+      summary: Authorization endpoint
+      description: Authorization Code (response_type=code) та Implicit (response_type=token).
+      operationId: authorize
+      parameters:
+        - name: client_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: response_type
+          in: query
+          required: true
+          description: "code - Authorization Code; token - Implicit"
+          schema:
+            type: string
+            enum:
+              - code
+              - token
+        - name: redirect_uri
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "http://localhost:8080/*"
+        - name: scope
+          in: query
+          schema:
+            type: string
+            example: openid profile email
+        - name: state
+          in: query
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirect з code (Authorization Code) або access_token у fragment (Implicit)
+
+  /protocol/openid-connect/token:
+    post:
+      tags:
+        - "OAuth2 / OIDC"
+      summary: Token endpoint
+      description: grant_type authorization_code, password або client_credentials.
+      operationId: getToken
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/AuthorizationCodeRequest'
+                - $ref: '#/components/schemas/PasswordGrantRequest'
+                - $ref: '#/components/schemas/ClientCredentialsRequest'
+      responses:
+        '200':
+          description: Успішна видача токенів
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '400':
+          description: Невірний запит (grant_type, client, scope)
+        '401':
+          description: Невірні облікові дані клієнта або користувача
+
+  /protocol/openid-connect/userinfo:
+    get:
+      tags:
+        - "OAuth2 / OIDC"
+      summary: UserInfo
+      description: Перевірка access token.
+      operationId: getUserInfo
+      security:
+        - bearerAuth: []
+        - oAuth2AuthorizationCode: [openid, profile, email]
+        - oAuth2Password: [openid, profile]
+        - oAuth2ClientCredentials: []
+      responses:
+        '200':
+          description: Профіль користувача з токена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserInfo'
+        '401':
+          description: Недійсний або прострочений access token
+
+components:
+  securitySchemes:
+    oAuth2AuthorizationCode:
+      type: oauth2
+      description: Authorization Code Flow
+      flows:
+        authorizationCode:
+          authorizationUrl: http://localhost:8080/realms/danil/protocol/openid-connect/auth
+          tokenUrl: http://localhost:8080/realms/danil/protocol/openid-connect/token
+          scopes:
+            openid: OpenID Connect
+            profile: Профіль користувача
+            email: Email
+
+    oAuth2Implicit:
+      type: oauth2
+      description: Implicit Flow
+      flows:
+        implicit:
+          authorizationUrl: http://localhost:8080/realms/danil/protocol/openid-connect/auth
+          scopes:
+            openid: OpenID Connect
+            profile: Профіль
+
+    oAuth2Password:
+      type: oauth2
+      description: Resource Owner Password Credentials
+      flows:
+        password:
+          tokenUrl: http://localhost:8080/realms/danil/protocol/openid-connect/token
+          scopes:
+            openid: OpenID Connect
+            profile: Профіль
+
+    oAuth2ClientCredentials:
+      type: oauth2
+      description: Client Credentials Flow
+      flows:
+        clientCredentials:
+          tokenUrl: http://localhost:8080/realms/danil/protocol/openid-connect/token
+          scopes: {}
+
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    AuthorizationCodeRequest:
+      type: object
+      required: [grant_type, client_id, code, redirect_uri]
+      properties:
+        grant_type:
+          type: string
+          enum: [authorization_code]
+        client_id:
+          type: string
+        client_secret:
+          type: string
+        code:
+          type: string
+        redirect_uri:
+          type: string
+
+    PasswordGrantRequest:
+      type: object
+      required: [grant_type, client_id, username, password]
+      properties:
+        grant_type:
+          type: string
+          enum: [password]
+        client_id:
+          type: string
+        client_secret:
+          type: string
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+        scope:
+          type: string
+          example: openid profile
+
+    ClientCredentialsRequest:
+      type: object
+      required: [grant_type, client_id, client_secret]
+      properties:
+        grant_type:
+          type: string
+          enum: [client_credentials]
+        client_id:
+          type: string
+        client_secret:
+          type: string
+        scope:
+          type: string
+
+    TokenResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        expires_in:
+          type: integer
+        refresh_expires_in:
+          type: integer
+        refresh_token:
+          type: string
+        token_type:
+          type: string
+          example: Bearer
+        id_token:
+          type: string
+        scope:
+          type: string
+
+    UserInfo:
+      type: object
+      properties:
+        sub:
+          type: string
+        preferred_username:
+          type: string
+        email:
+          type: string
+        email_verified:
+          type: boolean
