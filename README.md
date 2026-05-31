@@ -13,7 +13,7 @@ Keycloak: http://localhost:8080
 Swagger UI: http://localhost:8081
 
 ## Файли
-
+ 
 - oauth-openapi.yaml — OpenAPI 3
 - oauth-test.md — звіт
 - KEYCLOAK-SETUP.md — налаштування Keycloak

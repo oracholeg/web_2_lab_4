@@ -7,3 +7,4 @@ services:
       SWAGGER_JSON: /openapi/oauth-openapi.yaml
     volumes:
       - ./oauth-openapi.yaml:/openapi/oauth-openapi.yaml:ro
+ 

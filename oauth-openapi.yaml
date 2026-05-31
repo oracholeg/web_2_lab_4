@@ -19,7 +19,7 @@ servers:
 tags:
   - name: OAuth2 / OIDC
     description: Ендпоінти видачі та перевірки токенів Keycloak
-
+ 
 paths:
   /protocol/openid-connect/auth:
     get:

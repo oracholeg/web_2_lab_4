@@ -1,6 +1,5 @@
 config.env
 
 backend-examples/
-.cursor/
 .idea/
 *.log

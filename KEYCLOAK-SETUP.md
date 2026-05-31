@@ -11,7 +11,7 @@ Admin Console: http://localhost:8080 (admin / admin)
 ## 2. Realm danil
 
 Create realm → danil
-
+ 
 ## 3. Клієнти
 
 ### oauth-code-client (Authorization Code)

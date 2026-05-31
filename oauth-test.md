@@ -13,7 +13,7 @@
 
 Налаштувати сервер авторизації Keycloak, отримати токени за чотирма OAuth 2.0 потоками, описати їх у документації OpenAPI 3 та перевірити роботу через OpenAPI Client.
 
----
+--- 
 
 ## 2. Налаштування Keycloak
 
@@ -195,4 +195,4 @@ Refresh token відсутній — автентифікація без уча�
 
 ## 7. Репозиторій
 
-https://github.com/oracholeg/web2_lab4
+https://github.com/oracholeg/web_2_lab_4
